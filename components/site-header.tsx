@@ -1,0 +1,153 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { Menu, X, LogOut, UserRound } from 'lucide-react'
+import { navItems, QUICK_EXIT_URL } from '@/lib/site'
+import { EASE } from '@/components/motion/primitives'
+import { cn } from '@/lib/utils'
+
+function quickExit() {
+  window.location.replace(QUICK_EXIT_URL)
+}
+
+export function SiteHeader() {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const { scrollY } = useScroll()
+
+  useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 24))
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open])
+
+  return (
+    <motion.header
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+      className={cn(
+        'sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500',
+        scrolled || open
+          ? 'bg-ivory/85 shadow-[0_1px_0_0_rgb(67_36_58/0.1)] backdrop-blur-md'
+          : 'bg-transparent',
+      )}
+    >
+      <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-6 px-5 md:h-20 md:px-10">
+        <Link href="/" className="group flex items-baseline gap-2" aria-label="SAHARA home">
+          <span className="font-serif text-3xl leading-none tracking-[0.08em] text-plum">SAHARA</span>
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-rose transition-transform duration-500 group-hover:scale-150"
+          />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {navItems.map((item) => {
+              const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+              return (
+                <li key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className="relative block px-4 py-2 text-sm text-plum/80 transition-colors hover:text-plum"
+                  >
+                    {item.label}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-indicator"
+                        className="absolute inset-x-4 -bottom-0.5 h-px bg-plum"
+                        transition={{ duration: 0.5, ease: EASE }}
+                      />
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {!pathname.startsWith('/community') && (
+            <Link
+              href="/community"
+              className="hidden items-center gap-2 rounded-full bg-plum px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-plum-deep sm:inline-flex"
+            >
+              <UserRound aria-hidden="true" className="size-3.5" />
+              Join
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={quickExit}
+            className="inline-flex items-center gap-2 rounded-full border border-plum/25 px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-plum transition-colors hover:border-plum hover:bg-plum hover:text-ivory"
+          >
+            <LogOut aria-hidden="true" className="size-3.5" />
+            Quick exit
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="inline-flex size-10 items-center justify-center rounded-full text-plum transition-colors hover:bg-lavender lg:hidden"
+          >
+            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+            {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: '100dvh', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="overflow-hidden bg-ivory lg:hidden"
+          >
+            <ul className="flex flex-col gap-1 px-5 pt-8">
+              {navItems.map((item, i) => (
+                <motion.li
+                  key={item.href}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.1 + i * 0.06 }}
+                  className="border-b border-plum/10"
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? 'page' : undefined}
+                    className="flex items-baseline justify-between py-4 font-serif text-4xl text-plum"
+                  >
+                    {item.label}
+                    <span className="font-sans text-xs tracking-[0.2em] text-plum/50">0{i + 1}</span>
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  )
+}
