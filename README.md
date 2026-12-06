@@ -1,6 +1,6 @@
-# SAHARA — Your safety. Your voice. Your space.
+# ASTRAE — Your safety. Your voice. Your space.
 
-SAHARA is a calm, women-focused safety, support, and community platform built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **shadcn/ui (`base-nova`)**.
+ASTRAE is a calm, women-focused safety, support, and community platform built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **shadcn/ui (`base-nova`)**.
 
 ---
 
@@ -12,7 +12,7 @@ SAHARA is a calm, women-focused safety, support, and community platform built wi
   - Sort by **Popular**, **New**, or **Most Discussed** and search by topic.
   - Create new posts (`/community/submit`) with optional anonymity and image attachments.
   - View threaded replies (`/community/post/[id]`), upvote/downvote posts & comments, bookmark/save posts, and report content.
-  - Client-side persistence via `localStorage` (`sahara.community.forum.v1`) seeded with sample discussions (`lib/forum-data.ts`).
+  - Persists posts, comments, votes, saved posts, and reports to MongoDB Atlas (with local profile preference in `astrae.community.profile.v1`), seeded with sample discussions (`lib/forum-data.ts`).
 - **Find Support (`/support`):** Emergency notice banner, four support pathways, and a gentle step-by-step safety planning guide. *(Includes permanent redirect from `/find-support` -> `/support`.)*
 - **Resources (`/resources`):** Curated library of guides, checklists, essays, conversations, and digital safety articles.
 - **About (`/about`):** Mission statement and platform commitments.

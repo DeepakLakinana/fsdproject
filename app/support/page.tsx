@@ -33,7 +33,7 @@ export default function FindSupportPage() {
           <ShieldAlert aria-hidden="true" className="size-6 shrink-0 text-plum" />
           <p className="font-serif text-2xl text-plum md:text-3xl">In immediate danger?</p>
           <p className="max-w-2xl text-plum/85">
-            Contact your local emergency number now. SAHARA is an information and community space, not an
+            Contact your local emergency number now. ASTRAE is an information and community space, not an
             emergency or crisis service.
           </p>
         </Reveal>

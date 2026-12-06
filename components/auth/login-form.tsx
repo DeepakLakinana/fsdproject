@@ -145,10 +145,10 @@ export function LoginForm() {
       <div className="mt-6 rounded-2xl bg-lavender/70 p-4 text-xs leading-relaxed text-plum/80">
         <p className="font-semibold text-plum">Demo Accounts (Seeded in MongoDB)</p>
         <p className="mt-1">
-          Member: <code>member@sahara.org</code> / <code>member123</code>
+          Member: <code>member@astrae.org</code> / <code>member123</code>
         </p>
         <p>
-          Admin: <code>admin@sahara.org</code> / <code>admin123</code>
+          Admin: <code>admin@astrae.org</code> / <code>admin123</code>
         </p>
       </div>
     </div>

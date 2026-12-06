@@ -19,7 +19,7 @@ export const sampleCircles = [
 export const supportPathways = [
   {
     title: 'I need help right now',
-    body: 'If you are in immediate danger, contact your local emergency number. SAHARA is not an emergency service.',
+    body: 'If you are in immediate danger, contact your local emergency number. ASTRAE is not an emergency service.',
   },
   {
     title: 'I want to talk to someone',

@@ -22,11 +22,11 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: 'SAHARA — Your safety. Your voice. Your space.',
-    template: '%s — SAHARA',
+    default: 'ASTRAE — Your safety. Your voice. Your space.',
+    template: '%s — ASTRAE',
   },
   description:
-    'SAHARA is a women’s safety, support and community platform: a calm place to find support, share experiences and learn together.',
+    'ASTRAE is a women’s safety, support and community platform: a calm place to find support, share experiences and learn together.',
   generator: 'v0.app',
 }
 

@@ -3,7 +3,7 @@ import { CreatePostForm } from '@/components/community/create-post-form'
 
 export const metadata: Metadata = {
   title: 'Create Post',
-  description: 'Start a new discussion in the SAHARA community forum.',
+  description: 'Start a new discussion in the ASTRAE community forum.',
 }
 
 export default function CommunitySubmitPage() {

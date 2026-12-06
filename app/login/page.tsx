@@ -4,7 +4,7 @@ import { LoginForm } from '@/components/auth/login-form'
 
 export const metadata: Metadata = {
   title: 'Sign In',
-  description: 'Sign in or create an account to save your SAHARA community profile and activity.',
+  description: 'Sign in or create an account to save your ASTRAE community profile and activity.',
 }
 
 export default function LoginPage() {

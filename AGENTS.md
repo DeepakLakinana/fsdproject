@@ -6,7 +6,7 @@ Instructions and repository context for AI coding agents working in this codebas
 
 ## Project Overview
 
-**SAHARA** is a women's safety, support, and community web application built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **shadcn/ui (`base-nova`)**, and **Motion**.
+**ASTRAE** is a women's safety, support, and community web application built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **shadcn/ui (`base-nova`)**, and **Motion**.
 
 ---
 
@@ -42,9 +42,9 @@ npx tsc --noEmit    # Type-check manually (next.config.mjs ignores TS build erro
 - **Database & Models (`lib/mongodb.ts`, `models/`):**
   - Connects to **MongoDB Atlas** via Mongoose (`MONGODB_URI` in `.env.local`).
   - Models: `User` (`models/User.ts`), `Post` (`models/Post.ts`), `Comment` (`models/Comment.ts`), `Vote`, `SavedPost`, and `Report` (`models/Interaction.ts`).
-  - Auto-seeds sample discussions and demo users (`admin@sahara.org` / `admin123`, `member@sahara.org` / `member123`) on first load via `lib/seed.ts`.
+  - Auto-seeds sample discussions and demo users (`admin@astrae.org` / `admin123`, `member@astrae.org` / `member123`) on first load via `lib/seed.ts`.
 - **Authentication (`lib/auth.ts`, `app/api/auth/*`, `app/login/page.tsx`):**
-  - Passwords hashed with `bcryptjs`; JWT session cookies (`sahara_session`) signed with `jose` (`AUTH_SECRET` in `.env.local`).
+  - Passwords hashed with `bcryptjs`; JWT session cookies (`astrae_session`) signed with `jose` (`AUTH_SECRET` in `.env.local`).
 - **Forum Store (`components/community/forum-store.tsx`):**
   - `ForumProvider` wraps all `/community/*` routes in `app/community/layout.tsx`.
   - Loads posts, comments, votes, saved items, and reports from `GET /api/forum` and persists mutations via `/api/posts`, `/api/comments`, `/api/votes`, `/api/saved`, and `/api/reports`.
@@ -67,7 +67,7 @@ npx tsc --noEmit    # Type-check manually (next.config.mjs ignores TS build erro
 
 ## Gotchas & Rules for Agents
 
-1. **Preserve Privacy & Safety UX:** Never remove the Quick Exit mechanism (`QUICK_EXIT_URL` in `lib/site.ts`), anonymous posting option, or emergency disclaimer ("SAHARA is not an emergency service").
+1. **Preserve Privacy & Safety UX:** Never remove the Quick Exit mechanism (`QUICK_EXIT_URL` in `lib/site.ts`), anonymous posting option, or emergency disclaimer ("ASTRAE is not an emergency service").
 2. **`next.config.mjs` Settings:** `typescript.ignoreBuildErrors` and `images.unoptimized` are `true`. Always run `npx tsc --noEmit` after TypeScript edits so type errors don't hide behind `pnpm build`.
 3. **Suspense Boundaries:** Components under `/community` using `useSearchParams()` must remain wrapped in `<Suspense>` (as done in `app/community/page.tsx` and `app/community/layout.tsx`).
 4. **Keep Edits Minimal & Consistent:** Follow existing Tailwind v4 token classes (`bg-ivory`, `text-plum`, `bg-lavender`, `bg-rose`) rather than introducing arbitrary conflicting palettes.

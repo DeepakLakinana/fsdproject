@@ -40,7 +40,7 @@ export function ForumToolbar() {
   return (
     <div className="flex flex-col gap-4 border-b border-plum/10 pb-6 md:flex-row md:items-end md:justify-between md:gap-8">
       <div>
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-plum/60">The SAHARA forum</p>
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-plum/60">The ASTRAE forum</p>
         <h1 className="mt-1 font-serif text-5xl leading-none text-plum md:text-6xl">
           <Link href="/community" className="hover:opacity-85 transition-opacity">
             Community<span className="text-rose">.</span>

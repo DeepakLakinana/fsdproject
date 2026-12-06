@@ -2,8 +2,8 @@ import bcrypt from 'bcryptjs'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
-export const SESSION_COOKIE = 'sahara_session'
-export const VISITOR_COOKIE = 'sahara_visitor'
+export const SESSION_COOKIE = 'astrae_session'
+export const VISITOR_COOKIE = 'astrae_visitor'
 
 export type SessionUser = {
   id: string
@@ -13,7 +13,7 @@ export type SessionUser = {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET || 'sahara-dev-fallback-secret-change-me'
+  const secret = process.env.AUTH_SECRET || 'astrae-dev-fallback-secret-change-me'
   return new TextEncoder().encode(secret)
 }
 

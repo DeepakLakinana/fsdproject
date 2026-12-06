@@ -48,26 +48,36 @@ export async function ensureSeeded(): Promise<void> {
       )
     }
 
-    const userCount = await UserModel.countDocuments()
-    if (userCount === 0) {
+    const hasAstraeMember = await UserModel.findOne({ email: 'member@astrae.org' }).lean()
+    if (!hasAstraeMember) {
       const [adminHash, memberHash] = await Promise.all([
         hashPassword('admin123'),
         hashPassword('member123'),
       ])
-      await UserModel.insertMany([
+      await UserModel.updateOne(
+        { email: 'admin@astrae.org' },
         {
-          name: 'SAHARA Moderator',
-          email: 'admin@sahara.org',
-          passwordHash: adminHash,
-          role: 'admin',
+          $setOnInsert: {
+            name: 'ASTRAE Moderator',
+            email: 'admin@astrae.org',
+            passwordHash: adminHash,
+            role: 'admin',
+          },
         },
+        { upsert: true },
+      )
+      await UserModel.updateOne(
+        { email: 'member@astrae.org' },
         {
-          name: 'Aanya',
-          email: 'member@sahara.org',
-          passwordHash: memberHash,
-          role: 'member',
+          $setOnInsert: {
+            name: 'Aanya',
+            email: 'member@astrae.org',
+            passwordHash: memberHash,
+            role: 'member',
+          },
         },
-      ])
+        { upsert: true },
+      )
     }
   })()
 

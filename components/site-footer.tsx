@@ -11,7 +11,7 @@ export function SiteFooter() {
               Your safety. <em className="text-rose">Your voice.</em> Your space.
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/65">
-              SAHARA is an early-stage concept for a women&apos;s safety, support and community platform.
+              ASTRAE is an early-stage concept for a women&apos;s safety, support and community platform.
               It is not an emergency service.
             </p>
           </div>
@@ -48,11 +48,11 @@ export function SiteFooter() {
           aria-hidden="true"
           className="mt-20 select-none font-serif text-[22vw] leading-[0.8] tracking-[0.04em] text-ivory/[0.06] md:text-[18vw]"
         >
-          SAHARA
+          ASTRAE
         </p>
 
         <div className="mt-8 flex flex-col justify-between gap-4 border-t border-ivory/15 pt-6 text-xs text-ivory/50 md:flex-row">
-          <p>© {new Date().getFullYear()} SAHARA. A concept project.</p>
+          <p>© {new Date().getFullYear()} ASTRAE. A concept project.</p>
           <p>All people, stories and listings shown are sample content.</p>
         </div>
       </div>

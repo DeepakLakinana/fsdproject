@@ -69,8 +69,8 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-6 px-5 md:h-20 md:px-10">
-        <Link href="/" className="group flex items-baseline gap-2" aria-label="SAHARA home">
-          <span className="font-serif text-3xl leading-none tracking-[0.08em] text-plum">SAHARA</span>
+        <Link href="/" className="group flex items-baseline gap-2" aria-label="ASTRAE home">
+          <span className="font-serif text-3xl leading-none tracking-[0.08em] text-plum">ASTRAE</span>
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-rose transition-transform duration-500 group-hover:scale-150"

@@ -42,7 +42,7 @@ export function Hero() {
           className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between"
         >
           <p className="max-w-lg text-lg leading-relaxed text-plum/80 text-pretty">
-            SAHARA is a place to talk openly, feel safer and be understood — by women who have been there
+            ASTRAE is a place to talk openly, feel safer and be understood — by women who have been there
             too. Join a room, share as yourself or anonymously, and take only what you need.
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -50,7 +50,7 @@ export function Hero() {
               Join the Community
             </PillLink>
             <PillLink href="#explore" variant="outline">
-              Explore SAHARA
+              Explore ASTRAE
             </PillLink>
           </div>
         </motion.div>

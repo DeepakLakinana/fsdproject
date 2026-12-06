@@ -109,7 +109,7 @@ export const guidelines = [
   'Keep personal details private — yours and other people’s.',
   'Offer advice gently; never insist on it.',
   'Report anything that feels unsafe. Moderators review every report.',
-  'SAHARA is not an emergency service. In danger, call your local emergency number.',
+  'ASTRAE is not an emergency service. In danger, call your local emergency number.',
 ]
 
 const MIN = 60_000

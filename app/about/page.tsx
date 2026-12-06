@@ -5,7 +5,7 @@ import { ClosingCta } from '@/components/home/closing-cta'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'Why SAHARA exists and the principles shaping it.',
+  description: 'Why ASTRAE exists and the principles shaping it.',
 }
 
 const commitments = [
@@ -20,9 +20,9 @@ export default function AboutPage() {
     <>
       <PageIntro
         index="v."
-        eyebrow="About SAHARA"
+        eyebrow="About ASTRAE"
         lines={['Something', <em key="e">steady</em>, 'to lean on.']}
-        intro="Sahara means support. This project began with a simple belief: no woman should have to navigate fear, harm or uncertainty on her own."
+        intro="Astrae means support. This project began with a simple belief: no woman should have to navigate fear, harm or uncertainty on her own."
         image="/images/evening.png"
         imageAlt="A woman walking alone on a quiet street at dusk"
       />
@@ -39,7 +39,7 @@ export default function AboutPage() {
           />
           <Reveal delay={0.2} className="mt-10 max-w-xl text-lg leading-relaxed text-plum/80">
             <p>
-              SAHARA is an early-stage concept. Everything you see — circles, articles and pathways — is
+              ASTRAE is an early-stage concept. Everything you see — circles, articles and pathways — is
               sample content while the platform is designed carefully and responsibly.
             </p>
           </Reveal>

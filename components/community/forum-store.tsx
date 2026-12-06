@@ -48,7 +48,7 @@ type ForumContextValue = {
   notify: (message: string) => void
 }
 
-const PROFILE_STORAGE_KEY = 'sahara.community.profile.v1'
+const PROFILE_STORAGE_KEY = 'astrae.community.profile.v1'
 const ForumContext = createContext<ForumContextValue | null>(null)
 
 let idCounter = 0

@@ -64,7 +64,7 @@ export const initialRooms: Room[] = [
     categoryId: 'general',
     description: 'Introduce yourself, ask how things work, and say hello to new members.',
     sampleMembers: 1284,
-    createdBy: 'SAHARA team',
+    createdBy: 'ASTRAE team',
     pinned: 'New here? Share as much or as little as you like. A first name or “Anonymous” is perfectly fine.',
   },
   {
