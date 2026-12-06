@@ -22,17 +22,6 @@ type NewPost = {
   image?: { src: string; alt: string }
 }
 
-type PersistedForumState = {
-  userPosts: Post[]
-  userComments: Comment[]
-  votes: Record<string, Vote>
-  saved: Record<string, true>
-  reported: Record<string, true>
-  profile: Profile
-}
-
-const STORAGE_KEY = 'sahara.community.forum.v1'
-
 type ForumContextValue = {
   posts: Post[]
   comments: Comment[]
@@ -59,28 +48,26 @@ type ForumContextValue = {
   notify: (message: string) => void
 }
 
+const PROFILE_STORAGE_KEY = 'sahara.community.profile.v1'
 const ForumContext = createContext<ForumContextValue | null>(null)
 
 let idCounter = 0
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(idCounter++).toString(36)}`
-
 const SAMPLE_TIMESTAMP = new Date('2026-12-04T16:30:00Z').getTime()
 
-function readPersistedState(): Partial<PersistedForumState> | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<PersistedForumState>
-    return parsed && typeof parsed === 'object' ? parsed : null
-  } catch {
-    return null
-  }
+type ForumApiResponse = {
+  posts: Post[]
+  comments: Comment[]
+  votes: Record<string, Vote>
+  saved: Record<string, true>
+  reported: Record<string, true>
+  user: { id: string; name: string; email: string; role: string } | null
 }
 
 export function ForumProvider({ children }: { children: React.ReactNode }) {
   const [sample] = useState(() => createSampleData(SAMPLE_TIMESTAMP))
-  const [userPosts, setUserPosts] = useState<Post[]>([])
-  const [userComments, setUserComments] = useState<Comment[]>([])
+  const [posts, setPosts] = useState<Post[]>(sample.posts)
+  const [comments, setComments] = useState<Comment[]>(sample.comments)
   const [votes, setVotes] = useState<Record<string, Vote>>({})
   const [saved, setSaved] = useState<Record<string, true>>({})
   const [reported, setReported] = useState<Record<string, true>>({})
@@ -90,52 +77,70 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
   const [reportTarget, setReportTarget] = useState<ReportTarget>(null)
   const [profileOpen, setProfileOpen] = useState(false)
 
-  useEffect(() => {
-    const persisted = readPersistedState()
-    if (persisted) {
-      if (Array.isArray(persisted.userPosts)) setUserPosts(persisted.userPosts)
-      if (Array.isArray(persisted.userComments)) setUserComments(persisted.userComments)
-      if (persisted.votes && typeof persisted.votes === 'object') setVotes(persisted.votes)
-      if (persisted.saved && typeof persisted.saved === 'object') setSaved(persisted.saved)
-      if (persisted.reported && typeof persisted.reported === 'object') setReported(persisted.reported)
-      if (persisted.profile && typeof persisted.profile.name === 'string') {
-        setProfile({
-          name: persisted.profile.name.trim() || DEFAULT_PROFILE.name,
-          anonymous: Boolean(persisted.profile.anonymous),
-        })
-      }
-    }
-    setHydrated(true)
-  }, [])
-
-  useEffect(() => {
-    if (!hydrated) return
-    const payload: PersistedForumState = {
-      userPosts,
-      userComments,
-      votes,
-      saved,
-      reported,
-      profile,
-    }
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
-    } catch {
-      // Ignore storage quota errors cleanly in browser session
-    }
-  }, [hydrated, userPosts, userComments, votes, saved, reported, profile])
-
-  const posts = useMemo(() => [...userPosts, ...sample.posts], [userPosts, sample.posts])
-  const comments = useMemo(() => [...sample.comments, ...userComments], [sample.comments, userComments])
-
   const notify = useCallback((message: string) => {
     setToast(message)
     window.setTimeout(() => setToast((t) => (t === message ? null : t)), 3200)
   }, [])
 
-  const vote = useCallback((id: string, direction: 1 | -1) => {
-    setVotes((v) => ({ ...v, [id]: v[id] === direction ? 0 : direction }))
+  useEffect(() => {
+    let active = true
+
+    try {
+      const rawProfile = window.localStorage.getItem(PROFILE_STORAGE_KEY)
+      if (rawProfile) {
+        const parsed = JSON.parse(rawProfile) as Partial<Profile>
+        if (parsed && typeof parsed.name === 'string') {
+          setProfile({
+            name: parsed.name.trim() || DEFAULT_PROFILE.name,
+            anonymous: Boolean(parsed.anonymous),
+          })
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+
+    fetch('/api/forum', { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<ForumApiResponse>) : Promise.reject(new Error('Load failed'))))
+      .then((data) => {
+        if (!active) return
+        if (Array.isArray(data.posts)) setPosts(data.posts)
+        if (Array.isArray(data.comments)) setComments(data.comments)
+        if (data.votes) setVotes(data.votes)
+        if (data.saved) setSaved(data.saved)
+        if (data.reported) setReported(data.reported)
+        if (data.user?.name) {
+          setProfile((prev) =>
+            prev.name === DEFAULT_PROFILE.name ? { ...prev, name: data.user!.name } : prev,
+          )
+        }
+      })
+      .catch(() => {
+        // Keep fallback sample state if API is unreachable
+      })
+      .finally(() => {
+        if (active) setHydrated(true)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
+
+  const vote = useCallback(
+    (id: string, direction: 1 | -1) => {
+      const nextValue: Vote = votes[id] === direction ? 0 : direction
+      setVotes((v) => ({ ...v, [id]: nextValue }))
+      fetch('/api/votes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId: id, value: nextValue }),
+      }).catch(() => {
+        notify('Could not save vote to server')
+      })
+    },
+    [notify, votes],
+  )
 
   const scoreOf = useCallback(
     (item: { id: string; baseScore: number }) => item.baseScore + (votes[item.id] ?? 0),
@@ -145,13 +150,22 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
   const toggleSave = useCallback(
     (postId: string) => {
       const wasSaved = Boolean(saved[postId])
+      const nextSaved = !wasSaved
       setSaved((s) => {
         const next = { ...s }
-        if (next[postId]) delete next[postId]
-        else next[postId] = true
+        if (nextSaved) next[postId] = true
+        else delete next[postId]
         return next
       })
       notify(wasSaved ? 'Removed from saved posts' : 'Saved to your posts')
+
+      fetch('/api/saved', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId, saved: nextSaved }),
+      }).catch(() => {
+        notify('Could not update saved posts on server')
+      })
     },
     [notify, saved],
   )
@@ -168,47 +182,78 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
     (input: NewPost) => {
       const id = newId('post')
       const display = profile.name.trim() || DEFAULT_PROFILE.name
-      setUserPosts((p) => [
-        {
+      const optimisticPost: Post = {
+        id,
+        categorySlug: input.categorySlug,
+        author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
+        authorId: CURRENT_USER_ID,
+        createdAt: Date.now(),
+        title: input.title,
+        body: input.body,
+        image: input.image,
+        baseScore: 1,
+        isSample: false,
+      }
+
+      setPosts((p) => [optimisticPost, ...p])
+
+      fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           id,
           categorySlug: input.categorySlug,
-          author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
-          authorId: CURRENT_USER_ID,
-          createdAt: Date.now(),
           title: input.title,
           body: input.body,
+          anonymous: input.anonymous,
+          authorName: display,
           image: input.image,
-          baseScore: 1,
-          isSample: false,
-        },
-        ...p,
-      ])
+        }),
+      }).catch(() => {
+        notify('Could not save post to MongoDB')
+      })
+
       return id
     },
-    [profile.name],
+    [notify, profile.name],
   )
 
   const addComment = useCallback<ForumContextValue['addComment']>(
     (input) => {
       const id = newId('comment')
       const display = profile.name.trim() || DEFAULT_PROFILE.name
-      setUserComments((c) => [
-        ...c,
-        {
+      const optimisticComment: Comment = {
+        id,
+        postId: input.postId,
+        parentCommentId: input.parentCommentId,
+        author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
+        authorId: CURRENT_USER_ID,
+        createdAt: Date.now(),
+        body: input.body,
+        baseScore: 1,
+        isSample: false,
+      }
+
+      setComments((c) => [...c, optimisticComment])
+
+      fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           id,
           postId: input.postId,
           parentCommentId: input.parentCommentId,
-          author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
-          authorId: CURRENT_USER_ID,
-          createdAt: Date.now(),
           body: input.body,
-          baseScore: 1,
-          isSample: false,
-        },
-      ])
+          anonymous: input.anonymous,
+          authorName: display,
+        }),
+      }).catch(() => {
+        notify('Could not save reply to MongoDB')
+      })
+
       return id
     },
-    [profile.name],
+    [notify, profile.name],
   )
 
   const updateProfile = useCallback(
@@ -218,6 +263,11 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
         anonymous: next.anonymous,
       }
       setProfile(clean)
+      try {
+        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(clean))
+      } catch {
+        // Ignore storage errors
+      }
       notify('Display profile updated')
     },
     [notify],
@@ -225,9 +275,18 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
 
   const submitReport = useCallback(() => {
     if (!reportTarget) return
-    setReported((r) => ({ ...r, [reportTarget.id]: true }))
+    const target = reportTarget
+    setReported((r) => ({ ...r, [target.id]: true }))
     setReportTarget(null)
     notify('Thank you. Your report has been recorded for review.')
+
+    fetch('/api/reports', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetKind: target.kind, targetId: target.id }),
+    }).catch(() => {
+      // Fail silently after optimistic feedback
+    })
   }, [notify, reportTarget])
 
   const value = useMemo<ForumContextValue>(

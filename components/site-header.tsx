@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { Menu, X, LogOut, UserRound } from 'lucide-react'
 import { navItems, QUICK_EXIT_URL } from '@/lib/site'
@@ -15,15 +15,35 @@ function quickExit() {
 
 export function SiteHeader() {
   const pathname = usePathname()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null)
   const { scrollY } = useScroll()
 
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 24))
 
   useEffect(() => {
     setOpen(false)
+    let active = true
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { user?: { name: string; email: string } | null } | null) => {
+        if (active) setUser(data?.user ?? null)
+      })
+      .catch(() => {
+        if (active) setUser(null)
+      })
+    return () => {
+      active = false
+    }
   }, [pathname])
+
+  async function handleLogout() {
+    await fetch('/api/auth/logout', { method: 'POST' })
+    setUser(null)
+    router.refresh()
+  }
 
   useEffect(() => {
     if (!open) return
@@ -84,13 +104,23 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {!pathname.startsWith('/community') && (
+          {user ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hidden items-center gap-2 rounded-full bg-lavender px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-plum transition-colors hover:bg-rose/40 sm:inline-flex"
+              title={`Signed in as ${user.email}`}
+            >
+              <UserRound aria-hidden="true" className="size-3.5" />
+              {user.name} · Sign out
+            </button>
+          ) : (
             <Link
-              href="/community"
+              href="/login"
               className="hidden items-center gap-2 rounded-full bg-plum px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-plum-deep sm:inline-flex"
             >
               <UserRound aria-hidden="true" className="size-3.5" />
-              Join
+              Sign in
             </Link>
           )}
           <button
