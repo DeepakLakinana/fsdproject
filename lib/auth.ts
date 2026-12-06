@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
+import { connectDB } from '@/lib/mongodb'
+import { UserModel, type UserRole } from '@/models/User'
 
 export const SESSION_COOKIE = 'astrae_session'
 export const VISITOR_COOKIE = 'astrae_visitor'
@@ -9,7 +11,15 @@ export type SessionUser = {
   id: string
   name: string
   email: string
-  role: 'member' | 'moderator' | 'admin'
+  role: UserRole
+}
+
+const VALID_ROLES: UserRole[] = ['member', 'support_member', 'therapist', 'moderator', 'admin']
+
+function normalizeRole(role: unknown): UserRole {
+  return typeof role === 'string' && VALID_ROLES.includes(role as UserRole)
+    ? (role as UserRole)
+    : 'member'
 }
 
 function getSecretKey(): Uint8Array {
@@ -44,13 +54,11 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
     if (!payload.sub || typeof payload.name !== 'string' || typeof payload.email !== 'string') {
       return null
     }
-    const role =
-      payload.role === 'admin' || payload.role === 'moderator' ? payload.role : 'member'
     return {
       id: payload.sub,
       name: payload.name,
       email: payload.email,
-      role,
+      role: normalizeRole(payload.role),
     }
   } catch {
     return null
@@ -61,7 +69,22 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies()
   const token = cookieStore.get(SESSION_COOKIE)?.value
   if (!token) return null
-  return verifySessionToken(token)
+  const decoded = await verifySessionToken(token)
+  if (!decoded) return null
+
+  try {
+    await connectDB()
+    const dbUser = await UserModel.findById(decoded.id).select('name email role').lean()
+    if (!dbUser) return decoded
+    return {
+      id: decoded.id,
+      name: dbUser.name,
+      email: dbUser.email,
+      role: normalizeRole(dbUser.role),
+    }
+  } catch {
+    return decoded
+  }
 }
 
 export async function getActorKey(): Promise<{ actorKey: string; user: SessionUser | null; newVisitorId?: string }> {

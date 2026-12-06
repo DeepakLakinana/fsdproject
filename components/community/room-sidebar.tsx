@@ -43,7 +43,7 @@ export function RoomSidebar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search rooms and topics"
-            className="w-full rounded-full border border-plum/15 bg-white/70 py-2.5 pl-10 pr-4 text-sm placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none"
+            className="w-full rounded-full border border-plum/15 bg-white/70 py-2.5 pl-10 pr-4 text-base placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none sm:text-sm"
           />
         </div>
       </div>

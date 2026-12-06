@@ -28,14 +28,21 @@ export function LoginForm() {
         body: JSON.stringify(payload),
       })
 
-      const data = (await res.json()) as { error?: string }
+      const data = (await res.json()) as { error?: string; user?: { role?: string } }
       if (!res.ok) {
         setError(data.error || 'Authentication failed.')
         setLoading(false)
         return
       }
 
-      router.push('/community')
+      const role = data.user?.role
+      const target =
+        role === 'admin' || role === 'moderator'
+          ? '/admin'
+          : role === 'therapist' || role === 'support_member'
+            ? '/staff'
+            : '/community'
+      router.push(target)
       router.refresh()
     } catch {
       setError('Could not reach the server. Please try again.')
@@ -96,7 +103,7 @@ export function LoginForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="How you'd like to appear"
-              className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-sm text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none"
+              className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-base text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none sm:text-sm"
             />
           </div>
         )}
@@ -112,7 +119,7 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-sm text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none"
+            className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-base text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -128,7 +135,7 @@ export function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 6 characters"
-            className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-sm text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none"
+            className="w-full rounded-xl border border-plum/20 bg-ivory/60 px-4 py-3 text-base text-plum placeholder:text-plum/40 focus:border-plum focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -141,16 +148,6 @@ export function LoginForm() {
           {loading ? 'Please wait…' : mode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
       </form>
-
-      <div className="mt-6 rounded-2xl bg-lavender/70 p-4 text-xs leading-relaxed text-plum/80">
-        <p className="font-semibold text-plum">Demo Accounts (Seeded in MongoDB)</p>
-        <p className="mt-1">
-          Member: <code>member@astrae.org</code> / <code>member123</code>
-        </p>
-        <p>
-          Admin: <code>admin@astrae.org</code> / <code>admin123</code>
-        </p>
-      </div>
     </div>
   )
 }

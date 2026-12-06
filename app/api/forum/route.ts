@@ -13,13 +13,29 @@ export async function GET() {
 
     const { actorKey, user, newVisitorId } = await getActorKey()
 
-    const [postDocs, commentDocs, voteDocs, savedDocs, reportDocs] = await Promise.all([
+    const [postDocs, commentDocs, voteDocs, allVoteTotals, savedDocs, reportDocs] = await Promise.all([
       PostModel.find({}).sort({ createdAt: -1 }).lean(),
       CommentModel.find({}).sort({ createdAt: 1 }).lean(),
       VoteModel.find({ actorKey }).lean(),
+      VoteModel.aggregate<{ _id: string; total: number }>([
+        { $group: { _id: '$targetId', total: { $sum: '$value' } } },
+      ]),
       SavedPostModel.find({ actorKey }).lean(),
       ReportModel.find({ actorKey }).lean(),
     ])
+
+    const votes: Record<string, -1 | 0 | 1> = {}
+    for (const v of voteDocs) {
+      if (v.value !== 0) votes[v.targetId] = v.value
+    }
+
+    const totalVoteMap = new Map<string, number>()
+    for (const entry of allVoteTotals) {
+      totalVoteMap.set(entry._id, entry.total)
+    }
+
+    // Add other users' aggregate votes into baseScore so scoreOf(item) = baseScore + actorVote stays accurate
+    const otherVotesOf = (id: string) => (totalVoteMap.get(id) ?? 0) - (votes[id] ?? 0)
 
     const posts = postDocs.map((p) => ({
       id: p.postId,
@@ -30,7 +46,7 @@ export async function GET() {
       title: p.title,
       body: p.body,
       image: p.image?.src ? { src: p.image.src, alt: p.image.alt || p.title } : undefined,
-      baseScore: p.baseScore,
+      baseScore: p.baseScore + otherVotesOf(p.postId),
       isSample: p.isSample,
     }))
 
@@ -42,14 +58,9 @@ export async function GET() {
       authorId: c.authorId,
       createdAt: c.createdAt,
       body: c.body,
-      baseScore: c.baseScore,
+      baseScore: c.baseScore + otherVotesOf(c.commentId),
       isSample: c.isSample,
     }))
-
-    const votes: Record<string, -1 | 0 | 1> = {}
-    for (const v of voteDocs) {
-      if (v.value !== 0) votes[v.targetId] = v.value
-    }
 
     const saved: Record<string, true> = {}
     for (const s of savedDocs) {

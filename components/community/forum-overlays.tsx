@@ -32,7 +32,7 @@ export function ReportDialog() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          submitReport()
+          submitReport(reason)
         }}
       >
         <fieldset className="flex flex-col gap-2">

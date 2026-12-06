@@ -35,10 +35,117 @@ export const supportPathways = [
   },
 ]
 
-export const sampleResources = [
-  { category: 'Guide', title: 'Building a personal safety plan, one small step at a time', length: '8 min read' },
-  { category: 'Essay', title: 'On trusting your instincts, and learning to hear them again', length: '6 min read' },
-  { category: 'Checklist', title: 'What to keep close: documents, numbers and a go-bag', length: '4 min read' },
-  { category: 'Guide', title: 'Digital safety: privacy settings worth revisiting this week', length: '10 min read' },
-  { category: 'Conversation', title: 'How to talk to a friend who might be in a difficult situation', length: '7 min read' },
+export type EmergencyHelpline = {
+  name: string
+  number: string
+  telHref: string
+  category: 'Immediate Police & Rescue' | 'Women & Legal Safety' | 'Cyber Safety' | 'Crisis & Mental Health'
+  availability: string
+  description: string
+  portalUrl?: string
+  portalLabel?: string
+}
+
+export const emergencyHelplines: EmergencyHelpline[] = [
+  {
+    name: 'Emergency Response Support System (ERSS)',
+    number: '112',
+    telHref: 'tel:112',
+    category: 'Immediate Police & Rescue',
+    availability: '24/7 · Pan-India',
+    description:
+      'Single national emergency number connecting directly to Police, Ambulance, and Fire services for urgent physical danger.',
+  },
+  {
+    name: 'Women Helpline (Ministry of Women & Child Dev.)',
+    number: '181',
+    telHref: 'tel:181',
+    category: 'Women & Legal Safety',
+    availability: '24/7 · Toll-Free',
+    description:
+      'Immediate support, rescue coordination, shelter referral, and assistance for women facing violence, stalking, or distress.',
+  },
+  {
+    name: 'Women’s Police Helpline',
+    number: '1091',
+    telHref: 'tel:1091',
+    category: 'Immediate Police & Rescue',
+    availability: '24/7 · Direct Police',
+    description:
+      'Dedicated police emergency desk for harassment, unsafe commutes, stalking, and domestic threats.',
+  },
+  {
+    name: 'National Commission for Women (NCW)',
+    number: '7827170170',
+    telHref: 'tel:7827170170',
+    category: 'Women & Legal Safety',
+    availability: '24/7 · Legal & Crisis',
+    description:
+      '24/7 helpline and online complaint filing for domestic violence, workplace harassment, and legal aid across India.',
+    portalUrl: 'https://ncw.nic.in/',
+    portalLabel: 'NCW Portal',
+  },
+  {
+    name: 'National Cyber Crime Helpline',
+    number: '1930',
+    telHref: 'tel:1930',
+    category: 'Cyber Safety',
+    availability: '24/7 · Online Abuse',
+    description:
+      'Report online harassment, cyberstalking, blackmail, non-consensual image sharing, or financial fraud immediately.',
+    portalUrl: 'https://cybercrime.gov.in/',
+    portalLabel: 'Report Online',
+  },
+  {
+    name: 'Tele-MANAS (Govt. of India Mental Health)',
+    number: '14416',
+    telHref: 'tel:14416',
+    category: 'Crisis & Mental Health',
+    availability: '24/7 · Toll-Free',
+    description:
+      'Free, multi-lingual psychological crisis counselling and trauma support (also reachable at 1800-891-4416).',
+    portalUrl: 'https://telemanas.mohfw.gov.in/',
+    portalLabel: 'Tele-MANAS',
+  },
+  {
+    name: 'Vandrevala Foundation Crisis Helpline',
+    number: '+91 9999 666 555',
+    telHref: 'tel:+919999666555',
+    category: 'Crisis & Mental Health',
+    availability: '24/7 · Call & WhatsApp',
+    description:
+      'Free, confidential emotional support and crisis intervention by trained mental health counsellors.',
+    portalUrl: 'https://www.vandrevalafoundation.com/',
+    portalLabel: 'Website',
+  },
+  {
+    name: 'iCall Psychosocial Helpline (TISS)',
+    number: '9152987821',
+    telHref: 'tel:9152987821',
+    category: 'Crisis & Mental Health',
+    availability: 'Mon–Sat · 8 AM–10 PM',
+    description:
+      'Confidential, non-judgmental counselling for emotional distress, relationship abuse, and safety guidance.',
+    portalUrl: 'https://icallhelpline.org/',
+    portalLabel: 'iCall Portal',
+  },
+]
+
+export const immediateSafetySteps = [
+  {
+    title: 'Move toward light and people',
+    body: 'If you feel followed or unsafe outside, step into an open shop, hospital, pharmacy, metro/police booth, or busy street.',
+  },
+  {
+    title: 'Call 112 or 181 right away',
+    body: 'Dial 112 for immediate police dispatch or 181 for 24/7 women’s crisis support. Keep your phone off silent if waiting for a callback.',
+  },
+  {
+    title: 'Share your live location',
+    body: 'Send your live location to a trusted friend or family member via WhatsApp or Maps, and send a short check-in message.',
+  },
+  {
+    title: 'Keep evidence & protect your privacy',
+    body: 'Save screenshots of threatening messages, call logs, or vehicle numbers safely. Use the Quick Exit button at the top right if someone is nearby.',
+  },
 ]

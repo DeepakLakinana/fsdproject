@@ -52,7 +52,7 @@ type ForumContextValue = {
   closeProfile: () => void
   openReport: (target: NonNullable<ReportTarget>) => void
   closeReport: () => void
-  submitReport: () => void
+  submitReport: (reason?: string) => void
   notify: (message: string) => void
 }
 
@@ -305,21 +305,24 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
     [notify],
   )
 
-  const submitReport = useCallback(() => {
-    if (!reportTarget) return
-    const target = reportTarget
-    setReported((r) => ({ ...r, [target.id]: true }))
-    setReportTarget(null)
-    notify('Thank you. Your report has been recorded for review.')
+  const submitReport = useCallback(
+    (reason?: string) => {
+      if (!reportTarget) return
+      const target = reportTarget
+      setReported((r) => ({ ...r, [target.id]: true }))
+      setReportTarget(null)
+      notify('Thank you. Your report has been recorded for review.')
 
-    fetch('/api/reports', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ targetKind: target.kind, targetId: target.id }),
-    }).catch(() => {
-      // Fail silently after optimistic feedback
-    })
-  }, [notify, reportTarget])
+      fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetKind: target.kind, targetId: target.id, reason: reason || '' }),
+      }).catch(() => {
+        // Fail silently after optimistic feedback
+      })
+    },
+    [notify, reportTarget],
+  )
 
   const value = useMemo<ForumContextValue>(
     () => ({

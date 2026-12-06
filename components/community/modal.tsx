@@ -57,6 +57,6 @@ export function Modal({
 }
 
 export const fieldClass =
-  'w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-sm text-plum placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum/15'
+  'w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-base text-plum placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum/15 sm:text-sm'
 
 export const labelClass = 'mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-plum/70'

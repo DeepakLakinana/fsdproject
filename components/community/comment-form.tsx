@@ -93,7 +93,7 @@ export function CommentForm({
         rows={compact ? 2 : 3}
         maxLength={4000}
         placeholder={replyingTo ? `Reply to ${replyingTo}…` : 'Share your thoughts, gently and honestly…'}
-        className="block w-full resize-y rounded-t-2xl bg-transparent px-4 pt-3.5 text-sm leading-relaxed text-plum placeholder:text-plum/45 focus-visible:outline-none"
+        className="block w-full resize-y rounded-t-2xl bg-transparent px-4 pt-3.5 text-base leading-relaxed text-plum placeholder:text-plum/45 focus-visible:outline-none sm:text-sm"
       />
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-3 pt-1">
         <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-xs text-plum/70">

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getActorKey, VISITOR_COOKIE } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
+import { CommentModel } from '@/models/Comment'
 import { ReportModel } from '@/models/Interaction'
+import { PostModel } from '@/models/Post'
 
 export async function POST(request: Request) {
   try {
@@ -11,20 +13,39 @@ export async function POST(request: Request) {
       reason?: string
     }
 
-    if (!body.targetId || (body.targetKind !== 'post' && body.targetKind !== 'comment')) {
+    const targetId = body.targetId?.trim() || ''
+    const targetKind = body.targetKind
+
+    if (!targetId || (targetKind !== 'post' && targetKind !== 'comment')) {
       return NextResponse.json({ error: 'Valid targetKind and targetId are required.' }, { status: 400 })
     }
 
     await connectDB()
+
+    const targetExists =
+      targetKind === 'post'
+        ? await PostModel.exists({ postId: targetId })
+        : await CommentModel.exists({ commentId: targetId })
+
+    if (!targetExists) {
+      return NextResponse.json({ error: 'Target post or reply not found.' }, { status: 404 })
+    }
+
     const { actorKey, newVisitorId } = await getActorKey()
 
-    await ReportModel.create({
-      actorKey,
-      targetKind: body.targetKind,
-      targetId: body.targetId,
-      reason: body.reason?.trim() || '',
-      createdAt: Date.now(),
-    })
+    await ReportModel.findOneAndUpdate(
+      { actorKey, targetKind, targetId },
+      {
+        $set: {
+          actorKey,
+          targetKind,
+          targetId,
+          reason: body.reason?.trim() || '',
+          createdAt: Date.now(),
+        },
+      },
+      { upsert: true, new: true },
+    )
 
     const response = NextResponse.json({ ok: true }, { status: 201 })
     if (newVisitorId) {

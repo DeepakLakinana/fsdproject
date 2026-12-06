@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { getCurrentUser } from '@/lib/auth'
 import { NumberedList, PageIntro, Section } from '@/components/page-intro'
 import { MaskedLines, Reveal } from '@/components/motion/primitives'
 import { ClosingCta } from '@/components/home/closing-cta'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -15,7 +19,12 @@ const commitments = [
   { title: 'Built with women', body: 'Shaped through listening — and open to correction as we learn what is genuinely useful.' },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const user = await getCurrentUser()
+  if (user) {
+    redirect('/community')
+  }
+
   return (
     <>
       <PageIntro

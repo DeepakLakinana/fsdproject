@@ -63,7 +63,7 @@ export function ForumToolbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search discussions"
-            className="h-11 w-full rounded-full border border-plum/15 bg-white pl-11 pr-9 text-sm text-plum placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none"
+            className="h-11 w-full rounded-full border border-plum/15 bg-white pl-11 pr-9 text-base text-plum placeholder:text-plum/45 focus-visible:border-plum focus-visible:outline-none sm:text-sm"
           />
           {query && (
             <button
@@ -81,7 +81,8 @@ export function ForumToolbar() {
           className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-plum px-4 text-sm font-medium text-ivory transition-colors hover:bg-plum-deep sm:px-5"
         >
           <PenLine aria-hidden="true" className="size-4" />
-          <span className="sr-only sm:not-sr-only">Create Post</span>
+          <span className="sm:hidden">Post</span>
+          <span className="hidden sm:inline">Create Post</span>
         </Link>
         <button
           type="button"

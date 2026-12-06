@@ -1,60 +1,41 @@
 import type { Metadata } from 'next'
 import { ShieldAlert } from 'lucide-react'
-import { NumberedList, PageIntro, Section } from '@/components/page-intro'
-import { Reveal } from '@/components/motion/primitives'
-import { supportPathways } from '@/lib/site'
+import { Eyebrow } from '@/components/editorial'
+import { SupportBookingForm } from '@/components/support/booking-form'
 
 export const metadata: Metadata = {
   title: 'Find Support',
-  description: 'Support pathways for women — from immediate help to safety planning and supporting a friend.',
+  description: 'Book a confidential appointment with a licensed therapist or an ASTRAE team member.',
 }
-
-const planningSteps = [
-  { title: 'Name the moments', body: 'Think about the times and places that feel least safe — a commute, a conversation, a particular room.' },
-  { title: 'Choose your people', body: 'Pick one or two people you could contact quickly, and agree on a simple word or signal.' },
-  { title: 'Keep essentials close', body: 'Identification, a charged phone, some money and any medication — somewhere you can reach easily.' },
-  { title: 'Know your exits', body: 'Routes, doors and public places nearby. Familiarity reduces panic when you need to move quickly.' },
-]
 
 export default function FindSupportPage() {
   return (
-    <>
-      <PageIntro
-        index="iii."
-        eyebrow="Find support"
-        lines={['Start where', <em key="e">you are.</em>]}
-        intro="Choose the question closest to what you’re feeling. Each pathway points toward a different kind of help — at your pace, with nothing asked of you in return."
-        image="/images/support.png"
-        imageAlt="Two women’s hands gently holding each other across a table"
-      />
-
-      <section aria-label="Emergency notice" className="bg-rose">
-        <Reveal className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-8 md:flex-row md:items-center md:gap-8 md:px-10">
-          <ShieldAlert aria-hidden="true" className="size-6 shrink-0 text-plum" />
-          <p className="font-serif text-2xl text-plum md:text-3xl">In immediate danger?</p>
-          <p className="max-w-2xl text-plum/85">
-            Contact your local emergency number now. ASTRAE is an information and community space, not an
-            emergency or crisis service.
-          </p>
-        </Reveal>
+    <div className="bg-ivory">
+      <section className="mx-auto max-w-[960px] px-5 pb-8 pt-10 md:px-10 md:pt-14">
+        <Eyebrow index="iii.">Find support</Eyebrow>
+        <h1 className="mt-4 font-serif text-4xl leading-tight text-plum md:text-6xl">
+          Book a <em>conversation.</em>
+        </h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-plum/75">
+          Choose between a licensed therapist or a trained ASTRAE team member, and pick a time that feels right.
+        </p>
       </section>
 
-      <Section title={<>Four <em>pathways</em></>}>
-        <NumberedList items={supportPathways.map((p) => ({ title: p.title, body: p.body }))} />
-      </Section>
-
-      <Section
-        tone="plum"
-        title={<>A safety plan, <em className="text-rose">gently</em></>}
-        aside={
-          <p className="max-w-sm leading-relaxed text-ivory/70">
-            General guidance only. Every situation is different — adapt what helps and leave what
-            doesn&apos;t.
+      <section aria-label="Emergency notice" className="mx-auto max-w-[960px] px-5 pb-8 md:px-10">
+        <div className="flex flex-col gap-2 rounded-2xl bg-rose/70 px-5 py-3.5 text-sm text-plum sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex items-center gap-2 font-medium">
+            <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+            <span>In immediate danger?</span>
+          </div>
+          <p className="text-plum/85">
+            Contact your local emergency number now. ASTRAE is not an emergency service.
           </p>
-        }
-      >
-        <NumberedList items={planningSteps} dark />
-      </Section>
-    </>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[960px] px-5 pb-20 md:px-10">
+        <SupportBookingForm />
+      </section>
+    </div>
   )
 }
