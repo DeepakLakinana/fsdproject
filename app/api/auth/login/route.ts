@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/mongodb'
+import { ensureSeeded } from '@/lib/seed'
 import { SESSION_COOKIE, signSessionToken, verifyPassword } from '@/lib/auth'
 import { UserModel } from '@/models/User'
 
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
     }
 
     await connectDB()
+    await ensureSeeded()
     const user = await UserModel.findOne({ email }).lean()
     if (!user) {
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 })

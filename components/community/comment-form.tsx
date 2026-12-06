@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useState } from 'react'
+import Link from 'next/link'
 import { useForum } from './forum-store'
 import { cn } from '@/lib/utils'
 
@@ -19,7 +20,7 @@ export function CommentForm({
   autoFocus?: boolean
   compact?: boolean
 }) {
-  const { addComment, notify, profile } = useForum()
+  const { addComment, notify, profile, user, hydrated } = useForum()
   const [body, setBody] = useState('')
   const [anonymous, setAnonymous] = useState(profile.anonymous)
   const [touchedAnon, setTouchedAnon] = useState(false)
@@ -32,11 +33,42 @@ export function CommentForm({
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!trimmed) return
-    addComment({ postId, parentCommentId, body: trimmed, anonymous })
+    if (!trimmed || !user) return
+    const commentId = addComment({ postId, parentCommentId, body: trimmed, anonymous })
+    if (!commentId) return
     setBody('')
     notify(parentCommentId ? 'Reply posted' : 'Comment posted')
     onDone?.()
+  }
+
+  if (hydrated && !user) {
+    return (
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-plum/15 bg-lavender/45 px-4 py-3.5 text-sm text-plum/80',
+          compact ? 'mt-3' : '',
+        )}
+      >
+        <span>Sign in to reply to this discussion (you can still reply anonymously).</span>
+        <div className="flex items-center gap-2">
+          {onDone && (
+            <button
+              type="button"
+              onClick={onDone}
+              className="h-9 rounded-full px-4 text-sm text-plum/70 transition-colors hover:bg-lavender hover:text-plum"
+            >
+              Cancel
+            </button>
+          )}
+          <Link
+            href="/login"
+            className="inline-flex h-9 items-center rounded-full bg-plum px-5 text-sm font-medium text-ivory transition-colors hover:bg-plum-deep"
+          >
+            Sign in
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (

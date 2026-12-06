@@ -22,6 +22,13 @@ type NewPost = {
   image?: { src: string; alt: string }
 }
 
+export type ForumUser = {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
 type ForumContextValue = {
   posts: Post[]
   comments: Comment[]
@@ -29,6 +36,7 @@ type ForumContextValue = {
   saved: Record<string, true>
   reported: Record<string, true>
   profile: Profile
+  user: ForumUser | null
   hydrated: boolean
   toast: string | null
   reportTarget: ReportTarget
@@ -72,6 +80,7 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<Record<string, true>>({})
   const [reported, setReported] = useState<Record<string, true>>({})
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE)
+  const [user, setUser] = useState<ForumUser | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [reportTarget, setReportTarget] = useState<ReportTarget>(null)
@@ -109,6 +118,7 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
         if (data.votes) setVotes(data.votes)
         if (data.saved) setSaved(data.saved)
         if (data.reported) setReported(data.reported)
+        setUser(data.user ?? null)
         if (data.user?.name) {
           setProfile((prev) =>
             prev.name === DEFAULT_PROFILE.name ? { ...prev, name: data.user!.name } : prev,
@@ -180,13 +190,17 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
 
   const addPost = useCallback(
     (input: NewPost) => {
+      if (!user) {
+        notify('Please sign in to create a post.')
+        return ''
+      }
       const id = newId('post')
-      const display = profile.name.trim() || DEFAULT_PROFILE.name
+      const display = profile.name.trim() || user.name || DEFAULT_PROFILE.name
       const optimisticPost: Post = {
         id,
         categorySlug: input.categorySlug,
         author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
-        authorId: CURRENT_USER_ID,
+        authorId: user.id || CURRENT_USER_ID,
         createdAt: Date.now(),
         title: input.title,
         body: input.body,
@@ -209,25 +223,36 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
           authorName: display,
           image: input.image,
         }),
-      }).catch(() => {
-        notify('Could not save post to MongoDB')
       })
+        .then(async (res) => {
+          if (!res.ok) {
+            const err = (await res.json().catch(() => ({}))) as { error?: string }
+            notify(err.error || 'Could not save post')
+          }
+        })
+        .catch(() => {
+          notify('Could not save post to MongoDB')
+        })
 
       return id
     },
-    [notify, profile.name],
+    [notify, profile.name, user],
   )
 
   const addComment = useCallback<ForumContextValue['addComment']>(
     (input) => {
+      if (!user) {
+        notify('Please sign in to post a reply.')
+        return ''
+      }
       const id = newId('comment')
-      const display = profile.name.trim() || DEFAULT_PROFILE.name
+      const display = profile.name.trim() || user.name || DEFAULT_PROFILE.name
       const optimisticComment: Comment = {
         id,
         postId: input.postId,
         parentCommentId: input.parentCommentId,
         author: { name: input.anonymous ? 'Anonymous' : display, anonymous: input.anonymous },
-        authorId: CURRENT_USER_ID,
+        authorId: user.id || CURRENT_USER_ID,
         createdAt: Date.now(),
         body: input.body,
         baseScore: 1,
@@ -247,13 +272,20 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
           anonymous: input.anonymous,
           authorName: display,
         }),
-      }).catch(() => {
-        notify('Could not save reply to MongoDB')
       })
+        .then(async (res) => {
+          if (!res.ok) {
+            const err = (await res.json().catch(() => ({}))) as { error?: string }
+            notify(err.error || 'Could not save reply')
+          }
+        })
+        .catch(() => {
+          notify('Could not save reply to MongoDB')
+        })
 
       return id
     },
-    [notify, profile.name],
+    [notify, profile.name, user],
   )
 
   const updateProfile = useCallback(
@@ -297,6 +329,7 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
       saved,
       reported,
       profile,
+      user,
       hydrated,
       toast,
       reportTarget,
@@ -322,6 +355,7 @@ export function ForumProvider({ children }: { children: React.ReactNode }) {
       saved,
       reported,
       profile,
+      user,
       hydrated,
       toast,
       reportTarget,

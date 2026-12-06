@@ -42,7 +42,7 @@ function resizeImageToDataUrl(file: File): Promise<string> {
 
 export function CreatePostForm() {
   const router = useRouter()
-  const { addPost, notify, profile } = useForum()
+  const { addPost, notify, profile, user, hydrated } = useForum()
   const id = useId()
 
   const [categorySlug, setCategorySlug] = useState<CategorySlug>('general')
@@ -94,7 +94,7 @@ export function CreatePostForm() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!canPublish) return
+    if (!canPublish || !user) return
     const cleanImage = imageSrc.trim()
       ? { src: imageSrc.trim(), alt: imageAlt.trim() || title.trim() }
       : undefined
@@ -105,8 +105,39 @@ export function CreatePostForm() {
       anonymous,
       image: cleanImage,
     })
+    if (!newId) return
     notify('Discussion published')
     router.push(`/community/post/${newId}`)
+  }
+
+  if (hydrated && !user) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <Link
+            href="/community"
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-plum/75 transition-colors hover:bg-lavender hover:text-plum"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Back to discussions
+          </Link>
+        </div>
+        <section className="rounded-3xl border border-plum/10 bg-white/80 p-8 text-center md:p-12">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-plum/55">Sign in required</p>
+          <h2 className="mt-2 font-serif text-3xl text-plum md:text-4xl">Join ASTRAE to start a discussion</h2>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-plum/70">
+            Anyone can read community conversations, but you need to sign in before posting. You can still post
+            anonymously once signed in.
+          </p>
+          <Link
+            href="/login"
+            className="mt-6 inline-flex items-center justify-center rounded-full bg-plum px-6 py-3 text-sm font-medium text-ivory transition-colors hover:bg-plum-deep"
+          >
+            Sign in to post
+          </Link>
+        </section>
+      </div>
+    )
   }
 
   return (
@@ -125,7 +156,7 @@ export function CreatePostForm() {
         <p className="text-xs font-medium uppercase tracking-[0.22em] text-plum/55">New discussion</p>
         <h2 className="mt-1 font-serif text-3xl text-plum md:text-4xl">Start a conversation</h2>
         <p className="mt-2 text-sm leading-relaxed text-plum/70">
-          Posts appear in the community feed and stay saved in your browser. Please avoid sharing private addresses or
+          Posts appear in the community feed and are saved securely. Please avoid sharing private addresses or
           identifying details.
         </p>
 

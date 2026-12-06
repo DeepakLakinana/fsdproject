@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getActorKey, VISITOR_COOKIE } from '@/lib/auth'
+import { getCurrentUser } from '@/lib/auth'
 import { type CategorySlug, DEFAULT_PROFILE } from '@/lib/forum-data'
 import { connectDB } from '@/lib/mongodb'
 import { PostModel } from '@/models/Post'
@@ -14,6 +14,11 @@ const ALLOWED_CATEGORIES: CategorySlug[] = [
 
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: 'Please sign in to create a post.' }, { status: 401 })
+    }
+
     const body = (await request.json()) as {
       id?: string
       categorySlug?: CategorySlug
@@ -33,11 +38,10 @@ export async function POST(request: Request) {
     }
 
     await connectDB()
-    const { actorKey, user, newVisitorId } = await getActorKey()
     const anonymous = Boolean(body.anonymous)
     const displayName = anonymous
       ? 'Anonymous'
-      : user?.name || body.authorName?.trim() || DEFAULT_PROFILE.name
+      : user.name || body.authorName?.trim() || DEFAULT_PROFILE.name
 
     const postId = body.id?.trim() || `post-${crypto.randomUUID()}`
     const createdAt = Date.now()
@@ -47,7 +51,7 @@ export async function POST(request: Request) {
       categorySlug,
       authorName: displayName,
       anonymous,
-      authorId: user ? user.id : actorKey,
+      authorId: user.id,
       createdAt,
       title,
       body: content,
@@ -56,13 +60,13 @@ export async function POST(request: Request) {
       isSample: false,
     })
 
-    const response = NextResponse.json(
+    return NextResponse.json(
       {
         post: {
           id: postId,
           categorySlug,
           author: { name: displayName, anonymous },
-          authorId: user ? user.id : actorKey,
+          authorId: user.id,
           createdAt,
           title,
           body: content,
@@ -73,17 +77,6 @@ export async function POST(request: Request) {
       },
       { status: 201 },
     )
-
-    if (newVisitorId) {
-      response.cookies.set(VISITOR_COOKIE, newVisitorId, {
-        httpOnly: true,
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 365,
-        path: '/',
-      })
-    }
-
-    return response
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to create post'
     return NextResponse.json({ error: message }, { status: 500 })
